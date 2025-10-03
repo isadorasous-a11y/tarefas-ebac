@@ -13,3 +13,10 @@ Aplicação simples de **listagem e adição de tarefas** com:
 ## Instalação
 ```bash
 npm install
+dev (npm run dev)
+
+## Testes
+(npm test, npx jest --coverage).
+
+Nota: “API simulada via Promise.resolve() em data/tasks.ts”.
+Nota: “Fallback para crypto.randomUUID em ambiente de teste”.

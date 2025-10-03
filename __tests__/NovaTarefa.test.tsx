@@ -3,7 +3,7 @@ import NovaTarefa from '@/components/NovaTarefa';
 
 const seed = [
   { id: '1', titulo: 'Item A', done: false },
-  { id: '2', titulo: 'Item B', done: true }
+  { id: '2', titulo: 'Item B', done: true },
 ];
 
 describe('<NovaTarefa />', () => {
@@ -33,5 +33,34 @@ describe('<NovaTarefa />', () => {
     const lista = screen.getByLabelText('lista-tarefas');
     expect(lista).toHaveTextContent('Nova tarefa');
     expect(screen.getByLabelText('contador')).toHaveTextContent('Total: 3');
+  });
+
+  test('não adiciona quando só espaços (fluxo de retorno antecipado)', () => {
+    render(<NovaTarefa initialTasks={seed} />);
+    const input = screen.getByLabelText('input-nova-tarefa');
+    const form = screen.getByLabelText('form-nova-tarefa');
+
+    fireEvent.change(input, { target: { value: '   ' } });
+    expect(screen.getByRole('button', { name: /adicionar/i })).toBeDisabled();
+
+    fireEvent.submit(form);
+
+    expect(screen.getByLabelText('lista-tarefas').children.length).toBe(seed.length);
+    expect(screen.getByLabelText('contador')).toHaveTextContent('Total: 2');
+  });
+
+  test('limpa o input e volta a desabilitar o botão após adicionar', () => {
+    render(<NovaTarefa initialTasks={seed} />);
+    const input = screen.getByLabelText('input-nova-tarefa') as HTMLInputElement;
+    const btn = screen.getByRole('button', { name: /adicionar/i });
+    const form = screen.getByLabelText('form-nova-tarefa');
+
+    fireEvent.change(input, { target: { value: 'Tarefa X' } });
+    expect(btn).not.toBeDisabled();
+
+    fireEvent.submit(form);
+
+    expect(input.value).toBe('');
+    expect(btn).toBeDisabled();
   });
 });
